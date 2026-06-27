@@ -1,0 +1,60 @@
+# Python-generated files
+__pycache__/
+*.py[cod]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.pyright/
+.mypy_cache/
+
+# Local secrets (never commit)
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+
+# Seed raw data
+seeds/raw/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cursor local
+.cursor/
+
+# Course materials (copyright)
+尚硅谷*.pdf
+
+# Project-local docs & assets (not for public repo)
+金融需求说明.md
+Images/
+docs/
+
+# Root-level stray images (sources live in Images/, copies in frontend/public/)
+/*.jpg
+/*.jpeg
+/*.png

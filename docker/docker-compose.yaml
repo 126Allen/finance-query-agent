@@ -1,0 +1,21 @@
+# 本地单机开发用（仅 MySQL）。
+# 当前推荐部署：Windows 宿主机 + 虚拟机 Docker (192.168.10.150)。
+# 详见 docs/部署实施计划.md，虚拟机建库脚本：docker/init-databases.sql
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: 123321
+    volumes:
+      - mysql:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+
+volumes:
+  mysql:

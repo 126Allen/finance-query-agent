@@ -1,0 +1,53 @@
+# 金融问数 Agent 连接配置（Windows 宿主机 → 虚拟机 Docker）
+# 参考：尚硅谷掌柜问数 day06 conf/app_config.yaml
+#
+# 部署约定：
+#   - 代码运行在 Windows，所有 *_HOST 指向虚拟机 IP（非 localhost）
+#   - db_dw.database = finance（业务数仓）
+#   - db_meta.database = meta（元数据知识库）
+
+logging:
+  file:
+    enable: true
+    level: INFO
+    path: logs
+    rotation: "10 MB"
+    retention: "7 days"
+  console:
+    enable: true
+    level: INFO
+
+db_meta:
+  host: 192.168.10.150
+  port: 3306
+  user: finance_admin
+  password: finance_126
+  database: meta
+
+db_dw:
+  host: 192.168.10.150
+  port: 3306
+  user: finance_admin
+  password: finance_126
+  database: finance
+
+qdrant:
+  host: 192.168.10.150
+  port: 6333
+  embedding_size: 1024
+
+embedding:
+  host: 192.168.10.150
+  port: 8081
+  model: BAAI/bge-large-zh-v1.5
+
+es:
+  host: 192.168.10.150
+  port: 9200
+  index_name: finance_nl_query
+
+llm:
+  # deepseek-chat 将于 2026-07-24 下线，请使用 deepseek-v4-flash（等价非思考模式）
+  model_name: deepseek-v4-flash
+  base_url: https://api.deepseek.com
+  api_key: ""  # 优先从 .env 的 LLM_API_KEY 读取，勿将真实 Key 提交 Git

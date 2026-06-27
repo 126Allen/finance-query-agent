@@ -1,0 +1,237 @@
+# 问数回归用例：expect_sql 为库内口径真值；Agent SQL 结果应与之接近。
+# 运行：uv run python -m app.scripts.verify_query_cases
+
+cases:
+  - id: loan_disburse_month
+    query: 本月放款额是多少
+    expect_sql_any:
+      - >
+        SELECT SUM(metric_value) AS v FROM business_stat_daily
+        WHERE metric_code = 'LOAN_DISBURSE_AMOUNT'
+        AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+        AND branch_id = 0 AND channel_id = 0
+      - >
+        SELECT SUM(disbursement_amount) AS v FROM loan_disbursement
+        WHERE disbursed_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: transaction_amount_month
+    query: 本月交易金额是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'TRANSACTION_AMOUNT'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: account_active_month
+    query: 正常账户数是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'ACCOUNT_ACTIVE_COUNT'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: collection_recovered_month
+    query: 本月催收回收金额是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'COLLECTION_RECOVERED_AMOUNT'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: overdue_amount
+    query: 逾期余额是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'OVERDUE_AMOUNT'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: wealth_aum
+    query: 理财持仓规模是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'WEALTH_AUM'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: customer_new_month
+    query: 本月新增客户数是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'CUSTOMER_NEW_COUNT'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: loan_outstanding
+    query: 当前贷款余额是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'LOAN_OUTSTANDING_AMOUNT'
+      AND stat_date = (
+        SELECT MAX(stat_date) FROM business_stat_daily
+        WHERE metric_code = 'LOAN_OUTSTANDING_AMOUNT'
+      )
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: overdue_contract_month
+    query: 本月逾期合同数有多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'OVERDUE_CONTRACT_COUNT'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: repayment_month
+    query: 本月还款金额是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'REPAYMENT_AMOUNT'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: risk_event_month
+    query: 本月风险事件数有多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'RISK_EVENT_COUNT'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: loan_disburse_alias
+    query: 本月放款金额是多少
+    expect_sql_any:
+      - >
+        SELECT SUM(metric_value) AS v FROM business_stat_daily
+        WHERE metric_code = 'LOAN_DISBURSE_AMOUNT'
+        AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+        AND branch_id = 0 AND channel_id = 0
+      - >
+        SELECT SUM(disbursement_amount) AS v FROM loan_disbursement
+        WHERE disbursed_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: shanghai_branch_loan
+    query: 上海分行本月放款额是多少
+    expect_sql: >
+      SELECT SUM(b.metric_value) AS v FROM business_stat_daily b
+      INNER JOIN dim_branch br ON b.branch_id = br.id
+      WHERE br.branch_name = '上海分行'
+      AND b.metric_code = 'LOAN_DISBURSE_AMOUNT'
+      AND b.stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: branch_new_customer_rank
+    query: 各分行本月新增客户数排名
+    min_rows: 2
+    sql_must_contain: [SUM]
+    skip_value_check: true
+
+  # --- §8 补全：此前缺失的基础指标 ---
+  - id: customer_active_month
+    query: 本月活跃客户数是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'CUSTOMER_ACTIVE_COUNT'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: transaction_count_month
+    query: 本月交易笔数是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'TRANSACTION_COUNT'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: loan_application_month
+    query: 本月贷款申请数是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'LOAN_APPLICATION_COUNT'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: collection_recovery_rate_month
+    query: 本月催收回收率是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'COLLECTION_RECOVERY_RATE'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  # --- §5 维度与分析场景 ---
+  - id: wealth_order_month
+    query: 本月理财订单金额是多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'WEALTH_ORDER_AMOUNT'
+      AND stat_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: risk_event_7d
+    query: 最近7天风险事件有多少
+    expect_sql: >
+      SELECT SUM(metric_value) AS v FROM business_stat_daily
+      WHERE metric_code = 'RISK_EVENT_COUNT'
+      AND stat_date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+      AND branch_id = 0 AND channel_id = 0
+    sql_must_contain: [SUM]
+    max_rows: 1
+
+  - id: channel_top_transaction_month
+    query: 本月哪个渠道交易金额最高
+    min_rows: 1
+    sql_must_contain: [SUM, TRANSACTION_AMOUNT]
+    skip_value_check: true
+
+  - id: transaction_amount_compare
+    query: 本月和上月交易金额分别是多少
+    max_rows: 1
+    sql_must_contain: [SUM, TRANSACTION_AMOUNT, 本月, 上月]
+    skip_value_check: true
+
+  - id: branch_overdue_rank
+    query: 各分行逾期余额排名
+    min_rows: 2
+    sql_must_contain: [SUM, OVERDUE_AMOUNT]
+    skip_value_check: true
+
+  - id: loan_outstanding_trend_3m
+    query: 最近三个月贷款余额变化情况
+    min_rows: 2
+    sql_must_contain: [LOAN_OUTSTANDING_AMOUNT]
+    skip_value_check: true

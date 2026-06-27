@@ -1,0 +1,473 @@
+tables:
+  - name: dim_branch
+    role: dim
+    description: 机构维表，定义总行、分行、支行与网点，用于机构维度统计。
+    columns:
+      - name: id
+        role: primary_key
+        description: 机构主键ID。
+        alias: [机构ID, 网点ID]
+        sync: false
+      - name: branch_code
+        role: dimension
+        description: 机构业务编码，可用于机构过滤与分组。
+        alias: [机构编码, 分行编码]
+        sync: true
+      - name: branch_name
+        role: dimension
+        description: 机构名称。
+        alias: [机构名称, 分行名称, 网点名称]
+        sync: true
+      - name: branch_level
+        role: dimension
+        description: 机构层级，如总行、分行、支行、网点。
+        alias: [机构层级, 分行层级]
+        sync: true
+      - name: province
+        role: dimension
+        description: 机构所属省份。
+        alias: [省份]
+        sync: true
+      - name: city
+        role: dimension
+        description: 机构所属城市。
+        alias: [城市]
+        sync: true
+      - name: branch_status
+        role: dimension
+        description: 机构状态，如active、closed。
+        alias: [机构状态, 分行状态]
+        sync: true
+
+  - name: dim_channel
+    role: dim
+    description: 渠道维表，定义手机银行、柜面、网银等业务来源渠道。
+    columns:
+      - name: id
+        role: primary_key
+        description: 渠道主键ID。
+        alias: [渠道ID]
+        sync: false
+      - name: channel_code
+        role: dimension
+        description: 渠道编码。
+        alias: [渠道编码]
+        sync: true
+      - name: channel_name
+        role: dimension
+        description: 渠道名称。
+        alias: [渠道名称]
+        sync: true
+      - name: channel_type
+        role: dimension
+        description: 渠道类型。
+        alias: [渠道类型]
+        sync: true
+      - name: channel_status
+        role: dimension
+        description: 渠道状态。
+        alias: [渠道状态]
+        sync: true
+
+  - name: dim_risk_level
+    role: dim
+    description: 风险等级维表，维护客户、产品、事件风险等级名称与类型。
+    columns:
+      - name: id
+        role: primary_key
+        description: 风险等级主键ID。
+        alias: [风险等级ID]
+        sync: false
+      - name: risk_level_code
+        role: dimension
+        description: 风险等级编码。
+        alias: [风险等级编码]
+        sync: true
+      - name: risk_level_name
+        role: dimension
+        description: 风险等级名称，如保守型、稳健型、平衡型等。
+        alias: [风险等级, 风险等级名称]
+        sync: true
+      - name: risk_level_type
+        role: dimension
+        description: 等级类型，customer 为客户风险等级。
+        alias: [等级类型, 风险等级类型]
+        sync: true
+      - name: sort_no
+        role: dimension
+        description: 风险等级排序号。
+        alias: [排序号]
+        sync: false
+
+  - name: customer
+    role: dim
+    description: 客户主表，维护客户号、客户类型、风险等级与状态，用于客户维度统计。
+    columns:
+      - name: id
+        role: primary_key
+        description: 客户主键ID。
+        alias: [客户ID]
+        sync: false
+      - name: customer_no
+        role: dimension
+        description: 客户号。
+        alias: [客户号]
+        sync: true
+      - name: customer_type
+        role: dimension
+        description: 客户类型，personal 个人、enterprise 企业。
+        alias: [客户类型]
+        sync: true
+      - name: customer_name
+        role: dimension
+        description: 客户名称。
+        alias: [客户名称, 客户姓名]
+        sync: true
+      - name: risk_level_id
+        role: foreign_key
+        description: 客户风险等级ID，关联 dim_risk_level.id。
+        alias: [风险等级ID]
+        sync: false
+      - name: customer_status
+        role: dimension
+        description: 客户状态，如 active、closed。
+        alias: [客户状态]
+        sync: true
+      - name: branch_id
+        role: foreign_key
+        description: 归属机构ID。
+        alias: [机构ID]
+        sync: false
+
+  - name: business_metric_dict
+    role: dim
+    description: 业务指标字典，维护指标编码、口径、单位、所属统计域。
+    columns:
+      - name: id
+        role: primary_key
+        description: 指标字典主键ID。
+        alias: [指标ID]
+        sync: false
+      - name: metric_code
+        role: dimension
+        description: 指标编码，问数指标识别主键。
+        alias: [指标编码]
+        sync: true
+      - name: metric_name
+        role: dimension
+        description: 指标名称。
+        alias: [指标名称]
+        sync: true
+      - name: stat_domain
+        role: dimension
+        description: 指标所属统计域，如loan、risk、collection。
+        alias: [统计域, 业务域]
+        sync: true
+      - name: metric_type
+        role: dimension
+        description: 指标类型，如count、amount、rate。
+        alias: [指标类型]
+        sync: true
+      - name: metric_unit
+        role: dimension
+        description: 指标单位。
+        alias: [指标单位]
+        sync: true
+      - name: calculation_rule
+        role: dimension
+        description: 指标计算口径说明。
+        alias: [口径, 计算口径]
+        sync: false
+
+  - name: business_stat_daily
+    role: fact
+    description: 业务日统计事实表，承载客户、账户、交易、理财、信贷、风控、催收等日指标。
+    columns:
+      - name: id
+        role: primary_key
+        description: 日统计主键ID。
+        alias: [日统计ID]
+        sync: false
+      - name: stat_date
+        role: dimension
+        description: 统计日期。
+        alias: [统计日期, 日期]
+        sync: false
+      - name: branch_id
+        role: foreign_key
+        description: 关联机构维表。
+        alias: [机构ID, 分行ID]
+        sync: false
+      - name: channel_id
+        role: foreign_key
+        description: 关联渠道维表。
+        alias: [渠道ID]
+        sync: false
+      - name: currency_code
+        role: dimension
+        description: 币种编码。
+        alias: [币种]
+        sync: true
+      - name: stat_domain
+        role: dimension
+        description: 统计域，如loan、wealth、risk。
+        alias: [统计域, 业务域]
+        sync: true
+      - name: metric_code
+        role: dimension
+        description: 指标编码。
+        alias: [指标编码]
+        sync: true
+      - name: metric_id
+        role: foreign_key
+        description: 关联指标字典ID。
+        alias: [指标ID]
+        sync: false
+      - name: metric_name
+        role: dimension
+        description: 指标名称。
+        alias: [指标名称]
+        sync: true
+      - name: metric_value
+        role: measure
+        description: 指标值。
+        alias: [指标值, 数值]
+        sync: false
+
+  - name: loan_product
+    role: dim
+    description: 贷款产品维表，维护产品编码、名称、类型与额度期限等配置。
+    columns:
+      - name: id
+        role: primary_key
+        description: 贷款产品主键ID。
+        alias: [产品ID, 贷款产品ID]
+        sync: false
+      - name: product_code
+        role: dimension
+        description: 贷款产品编码。
+        alias: [产品编码, 贷款产品编码]
+        sync: true
+      - name: product_name
+        role: dimension
+        description: 贷款产品名称。
+        alias: [产品名称, 贷款产品名称, 贷款产品]
+        sync: true
+      - name: loan_type
+        role: dimension
+        description: 贷款类型，如消费贷、经营贷。
+        alias: [贷款类型, 产品类型]
+        sync: true
+      - name: product_status
+        role: dimension
+        description: 产品状态，如 active、inactive。
+        alias: [产品状态]
+        sync: true
+
+  - name: loan_application
+    role: fact
+    description: 贷款申请事实表，记录客户提交的贷款申请及申请状态。
+    columns:
+      - name: id
+        role: primary_key
+        description: 申请主键ID。
+        alias: [申请ID]
+        sync: false
+      - name: application_no
+        role: dimension
+        description: 贷款申请编号。
+        alias: [申请编号, 贷款申请号]
+        sync: true
+      - name: customer_id
+        role: foreign_key
+        description: 客户ID。
+        alias: [客户ID]
+        sync: false
+      - name: product_id
+        role: foreign_key
+        description: 贷款产品ID，关联 loan_product.id。
+        alias: [产品ID, 贷款产品ID]
+        sync: false
+      - name: apply_amount
+        role: measure
+        description: 申请金额。
+        alias: [申请金额]
+        sync: false
+      - name: application_status
+        role: dimension
+        description: 申请状态，如 submitted、approved、rejected。
+        alias: [申请状态]
+        sync: true
+      - name: submitted_at
+        role: dimension
+        description: 申请提交时间。
+        alias: [申请时间, 提交时间]
+        sync: false
+
+  - name: loan_contract
+    role: fact
+    description: 贷款合同事实表，维护贷款金额、余额、期限和状态。
+    columns:
+      - name: id
+        role: primary_key
+        description: 合同主键ID。
+        alias: [合同ID]
+        sync: false
+      - name: contract_no
+        role: dimension
+        description: 贷款合同号。
+        alias: [合同号, 借据号]
+        sync: true
+      - name: customer_id
+        role: foreign_key
+        description: 客户ID。
+        alias: [客户ID]
+        sync: false
+      - name: product_id
+        role: foreign_key
+        description: 贷款产品ID。
+        alias: [贷款产品ID]
+        sync: false
+      - name: principal_amount
+        role: measure
+        description: 合同本金金额。
+        alias: [合同本金, 贷款本金]
+        sync: false
+      - name: outstanding_principal_amount
+        role: measure
+        description: 合同在贷余额。
+        alias: [贷款余额, 在贷余额]
+        sync: false
+      - name: contract_status
+        role: dimension
+        description: 合同状态。
+        alias: [合同状态]
+        sync: true
+      - name: disbursed_at
+        role: dimension
+        description: 合同首放款时间。
+        alias: [放款时间]
+        sync: false
+
+  - name: loan_disbursement
+    role: fact
+    description: 放款明细事实表，维护放款金额、状态和放款时间。
+    columns:
+      - name: id
+        role: primary_key
+        description: 放款主键ID。
+        alias: [放款ID]
+        sync: false
+      - name: disbursement_no
+        role: dimension
+        description: 放款流水号。
+        alias: [放款流水号]
+        sync: true
+      - name: contract_id
+        role: foreign_key
+        description: 贷款合同ID。
+        alias: [合同ID]
+        sync: false
+      - name: customer_id
+        role: foreign_key
+        description: 客户ID。
+        alias: [客户ID]
+        sync: false
+      - name: currency_code
+        role: dimension
+        description: 币种编码。
+        alias: [币种]
+        sync: true
+      - name: disbursement_amount
+        role: measure
+        description: 放款金额。
+        alias: [放款金额, 放款额]
+        sync: false
+      - name: disbursement_status
+        role: dimension
+        description: 放款状态。
+        alias: [放款状态]
+        sync: true
+      - name: disbursed_at
+        role: dimension
+        description: 放款时间。
+        alias: [放款日期, 放款时间]
+        sync: false
+
+metrics:
+  - name: CUSTOMER_NEW_COUNT
+    description: 新增客户数，按统计日新增客户数量。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [新增客户数]
+  - name: CUSTOMER_ACTIVE_COUNT
+    description: 活跃客户数，按统计日活跃客户去重计数。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [活跃客户数]
+  - name: ACCOUNT_ACTIVE_COUNT
+    description: 正常账户数，按统计日状态正常账户数量。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [正常账户数]
+  - name: TRANSACTION_AMOUNT
+    description: 交易金额，按统计日成功交易金额汇总。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [交易金额]
+  - name: TRANSACTION_COUNT
+    description: 交易笔数，按统计日成功交易笔数汇总。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [交易笔数]
+  - name: WEALTH_AUM
+    description: 理财持仓规模，按统计日理财持仓金额汇总。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [理财持仓规模, AUM]
+  - name: WEALTH_ORDER_AMOUNT
+    description: 理财订单金额，按统计日确认订单金额汇总。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [理财订单金额]
+  - name: LOAN_APPLICATION_COUNT
+    description: 贷款申请数，按统计日贷款申请记录数量。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [贷款申请数]
+  - name: LOAN_DISBURSE_AMOUNT
+    description: 放款金额，按统计日成功放款金额汇总。
+    relevant_columns: [loan_disbursement.disbursement_amount, business_stat_daily.metric_value]
+    alias: [放款金额, 放款额]
+  - name: LOAN_OUTSTANDING_AMOUNT
+    description: 贷款余额，按统计日合同在贷余额汇总。
+    relevant_columns: [loan_contract.outstanding_principal_amount, business_stat_daily.metric_value]
+    alias: [贷款余额]
+  - name: LOAN_CONTRACT_ACTIVE_COUNT
+    description: 有效贷款合同数，按统计日有效合同数量。
+    relevant_columns: [loan_contract.contract_status, business_stat_daily.metric_value]
+    alias: [有效贷款合同数]
+  - name: REPAYMENT_AMOUNT
+    description: 还款金额，按统计日成功还款金额汇总。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [还款金额]
+  - name: OVERDUE_AMOUNT
+    description: 逾期余额，按统计日逾期未结清余额汇总。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [逾期余额, 逾期金额]
+  - name: OVERDUE_CONTRACT_COUNT
+    description: 逾期合同数，按统计日逾期合同数量。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [逾期合同数]
+  - name: RISK_EVENT_COUNT
+    description: 风险事件数，按统计日风险事件数量。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [风险事件数]
+  - name: RISK_MANUAL_REVIEW_COUNT
+    description: 人工复核任务数，按统计日人工复核任务数量。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [人工复核任务数]
+  - name: COLLECTION_CASE_COUNT
+    description: 催收案件数，按统计日催收案件数量。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [催收案件数]
+  - name: COLLECTION_RECOVERED_AMOUNT
+    description: 催收回收金额，按统计日催收回款金额汇总。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [催收回收金额]
+  - name: COLLECTION_RECOVERY_RATE
+    description: 催收回收率，按统计日回收金额与分配金额比率。
+    relevant_columns: [business_stat_daily.metric_code, business_stat_daily.metric_value]
+    alias: [催收回收率]
